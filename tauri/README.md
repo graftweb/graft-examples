@@ -1,6 +1,6 @@
 # Graft host in Tauri
 
-A Tauri 2 application that is a Graft host (docs/design/01 §10.2): createHost with the graft:// runtime and storage
+A Tauri 2 application that is a Graft host (Graft docs/design/01 §10.2): createHost with the graft:// runtime and storage
 on disk from @graftweb/host-tauri, and the Rust plugin tauri-plugin-graft. Two apps are installed from files: one keeps
 a run counter in its storage domain and exposes a method; the other calls that method through the host. The page
 checks the result, prints it on the Rust side and closes the window.
@@ -17,11 +17,12 @@ checks the result, prints it on the Rust side and closes the window.
 
 Linux needs the WebKitGTK development packages (Ubuntu: libwebkit2gtk-4.1-dev libgtk-3-dev libsoup-3.0-dev).
 
-    npm install && npm run build          # the packages, at the repository root
-    node examples/tauri/build.mjs         # the frontend into examples/tauri/dist
-    cd examples/tauri/src-tauri
+    npm install                           # at the repository root
+    node tauri/build.mjs                  # the frontend into tauri/dist
+    cd tauri/src-tauri
     cargo run                             # or: xvfb-run -a cargo run
     # GRAFT_TAURI_REPORT {"runs":1,...,"ok":true}
 
-The routing rules the plugin applies are the service worker's; packages/host-tauri/tauri-plugin runs the shared
-vectors of packages/protocol/test (cargo test there).
+The page uses @graftweb/host and @graftweb/host-tauri from npm. The Rust plugin, tauri-plugin-graft, is a git
+dependency on the Graft repository (packages/host-tauri/tauri-plugin), pinned to the commit of the npm release; its
+tests, which run the routing vectors the service worker shares, live there.

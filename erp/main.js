@@ -1,4 +1,4 @@
-// An ERP-style host (examples/README.md): orders it owns, a shared storage domain of invoices for apps,
+// An ERP-style host (README.md): orders it owns, a shared storage domain of invoices for apps,
 // a cancelable event before deleting an order, and an assistant that generates an app, packs and checks it
 // in the browser (@graftweb/pack), previews it as a draft and publishes it.
 import { createHost } from "@graftweb/host";
@@ -25,7 +25,7 @@ const orders = new Map(
 );
 const isOverdue = (o) => o.due < today;
 
-// The runtime origin: ?runtime=… or, locally, {app}.<this host> (docs/guide/runtime-origin.md).
+// The runtime origin: ?runtime=… or, locally, {app}.<this host> (Graft docs/guide/runtime-origin.md).
 const runtime = new URLSearchParams(location.search).get("runtime") ?? location.protocol + "//{app}." + location.host;
 const host = await createHost({ name: "Acme ERP", locale: "en", runtime: { origin: runtime } });
 globalThis.graftErp = { host };
