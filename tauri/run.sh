@@ -26,7 +26,7 @@ if [ -n "${GRAFT_SRC:-}" ]; then
   export GRAFT_SRC
   say "graft from $GRAFT_SRC ($(git -C "$GRAFT_SRC" rev-parse --short HEAD 2>/dev/null || echo '?'))"
   (cd "$GRAFT_SRC" && npm install --no-audit --no-fund && npm run build)
-  patch="patch.\"https://github.com/graftweb/graft\".tauri-plugin-graft.path=\"$GRAFT_SRC/packages/host-tauri/tauri-plugin\""
+  patch="patch.crates-io.tauri-plugin-graft.path=\"$GRAFT_SRC/packages/host-tauri/tauri-plugin\""
 fi
 
 say "frontend"
