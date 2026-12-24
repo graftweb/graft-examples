@@ -31,7 +31,17 @@ fi
 say "frontend"
 node tauri/build.mjs
 say "cargo build"
-if [ -n "$patch" ]; then cargo build --manifest-path "$manifest" --config "$patch"; else cargo build --manifest-path "$manifest"; fi
+if [ -n "$patch" ]; then
+  # The patch rewrites Cargo.lock; keep the committed one.
+  lock=tauri/src-tauri/Cargo.lock
+  cp "$lock" "$lock.orig"
+  trap 'mv "$lock.orig" "$lock"' EXIT
+  cargo build --manifest-path "$manifest" --config "$patch"
+  mv "$lock.orig" "$lock"
+  trap - EXIT
+else
+  cargo build --manifest-path "$manifest"
+fi
 
 bin=tauri/src-tauri/target/debug/graft-tauri-runtime-example
 [ -f "$bin.exe" ] && bin="$bin.exe"
