@@ -2940,7 +2940,6 @@ dependencies = [
 [[package]]
 name = "tauri-plugin-graft"
 version = "0.0.0"
-source = "git+https://github.com/graftweb/graft?rev=d3b71c9c390d1d1e6d1904c51792ec92ca294e7e#d3b71c9c390d1d1e6d1904c51792ec92ca294e7e"
 dependencies = [
  "percent-encoding",
  "regex",

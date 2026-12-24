@@ -53,14 +53,16 @@ async function main() {
   const objects = ((await invoke("plugin:graft|obj_list")) as string[]).length;
   const frames = [...document.querySelectorAll("iframe")].map((f) => f.src);
   const origins = frames.map((s) => new URL(s).protocol + "//" + new URL(s).host);
+  // graft://<key> on macOS, iOS and Linux; http(s)://graft.<key>.localhost on Windows and Android.
+  const graftOrigin = (o: string) => /^graft:\/\/[a-z2-7]+$/.test(o) || /^https?:\/\/graft\.[a-z2-7]+\.localhost$/.test(o);
   const checks = {
-    graftOrigins: origins.length === 2 && origins.every((o) => o.startsWith("graft://")) && origins[0] !== origins[1],
+    graftOrigins: origins.length === 2 && origins.every(graftOrigin) && origins[0] !== origins[1],
     ready: counter.state === "ready" && caller.state === "ready",
     appToAppThroughHost: viaHost === runs,
     storageKept: typeof runs === "number" && runs >= 1,
     contentsOnDisk: objects >= 1,
   };
-  await report({ runs, viaHost, objects, origins, checks, ok: Object.values(checks).every(Boolean) });
+  await report({ platform: navigator.userAgent, runs, viaHost, objects, origins, checks, ok: Object.values(checks).every(Boolean) });
 }
 
 main().catch((e) => report({ ok: false, error: String(e?.stack ?? e) }));
