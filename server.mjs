@@ -55,14 +55,15 @@ async function runtime(res, p) {
   return file("__graft/init.html", loaderHeaders);
 }
 
-// The example pages and what they load: their own files, the built Vite app, and the packages' dist/ in node_modules.
-const served = /^\/(?:(?:host|erp|check|apps\/vanilla-notes|apps\/vite-orders\/dist)\/|node_modules\/@graftweb\/[a-z-]+\/dist\/)/;
+// The example pages and what they load: their own files, the built Vite apps, and the packages' dist/ in node_modules.
+const served = /^\/(?:(?:host|erp|check|element|react-host|apps\/vanilla-notes|apps\/vite-orders\/dist|apps\/react-tasks\/dist)\/|node_modules\/@graftweb\/[a-z-]+\/dist\/)/;
 async function host(res, p) {
   if (p === "/") {
     res.writeHead(302, { location: "/host/" }).end();
     return;
   }
-  const rel = decodeURIComponent(p).replace(/\/$/, "/index.html").slice(1);
+  // The React host is built: /react-host/ is its dist/.
+  const rel = decodeURIComponent(p).replace(/\/$/, "/index.html").slice(1).replace(/^react-host\//, "react-host/dist/");
   if (!served.test(p) || rel.split("/").includes("..")) { res.writeHead(404).end(); return; }
   let body;
   try { body = await readFile(join(repo, rel)); } catch { res.writeHead(404).end(); return; }
@@ -77,4 +78,4 @@ const server = createServer((req, res) => {
   if (!go) { res.writeHead(421).end(); return; }
   go(res, url.pathname).catch((e) => { res.writeHead(500).end(String(e?.stack ?? e)); });
 });
-server.listen(port, () => console.log("Graft examples on " + hostOrigin + "/host/, /erp/, /check/"));
+server.listen(port, () => console.log("Graft examples on " + hostOrigin + "/host/, /react-host/, /element/, /erp/, /check/"));

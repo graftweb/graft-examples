@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Graft &lt;graft-app&gt; demo</title>
+  <script type="importmap">
+    {
+      "imports": {
+        "@graftweb/protocol": "../node_modules/@graftweb/protocol/dist/index.js",
+        "@graftweb/host": "../node_modules/@graftweb/host/dist/index.js",
+        "@graftweb/host/element": "../node_modules/@graftweb/host/dist/element.js",
+        "@graftweb/app/storage": "../node_modules/@graftweb/app/dist/storage/index.js",
+        "@graftweb/pack": "../node_modules/@graftweb/pack/dist/index.js"
+      }
+    }
+  </script>
+  <style>
+    body { font: 14px system-ui, sans-serif; margin: 1rem; }
+    .slots { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0; }
+    .slot { border: 1px dashed #aaa; min-height: 14rem; padding: 4px; }
+    graft-app { height: 13rem; }
+    #log { font: 12px ui-monospace, monospace; }
+  </style>
+</head>
+<body>
+  <h1>&lt;graft-app&gt;</h1>
+  <p>An app instance as a custom element: no framework, no build. <span id="status">starting…</span></p>
+  <button id="move">Move to the other slot</button>
+  <button id="remove">Remove the element</button>
+  <button id="add">Add it again</button>
+  <div class="slots">
+    <div class="slot" id="left"></div>
+    <div class="slot" id="right"></div>
+  </div>
+  <ol id="log"></ol>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

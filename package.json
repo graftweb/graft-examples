@@ -5,10 +5,12 @@
   "description": "Examples of Graft (https://github.com/graftweb/graft): demo hosts, apps, a browser check and a Tauri host",
   "license": "Apache-2.0",
   "workspaces": [
-    "apps/vite-orders"
+    "apps/vite-orders",
+    "apps/react-tasks",
+    "react-host"
   ],
   "scripts": {
-    "build": "npm run build -w apps/vite-orders",
+    "build": "npm run build -w apps/vite-orders -w apps/react-tasks -w react-host",
     "serve": "node server.mjs",
     "test": "playwright test",
     "build:site": "node build-site.mjs",
