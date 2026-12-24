@@ -22,8 +22,8 @@ const log = (page: Page) => page.locator("#log");
 const notes = (page: Page): FrameLocator => page.frameLocator("#notes iframe");
 const orders = (page: Page): FrameLocator => page.frameLocator("#orders iframe");
 
-// Playwright 1.49's Firefox drops the first fill() into an iframe the page added after a click on one of its own
-// buttons (the text goes to the page's focused element): click the field first, and check that the text landed.
+// Click the field first and check that the text landed: Playwright 1.49's Firefox dropped the first fill() into an
+// iframe the page added after a click on one of its own buttons, which then looked like an empty read-back.
 async function type(frame: FrameLocator, selector: string, text: string) {
   const field = frame.locator(selector);
   await field.click();
