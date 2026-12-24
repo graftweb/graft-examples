@@ -15,13 +15,13 @@
     "build:tauri": "node tauri/build.mjs"
   },
   "dependencies": {
-    "@graftweb/app": "^0.1.1",
-    "@graftweb/devtools": "^0.1.1",
-    "@graftweb/host": "^0.1.1",
-    "@graftweb/host-tauri": "^0.1.1",
-    "@graftweb/pack": "^0.1.1",
-    "@graftweb/protocol": "^0.1.1",
-    "@graftweb/runtime": "^0.1.1"
+    "@graftweb/app": "^0.1.2",
+    "@graftweb/devtools": "^0.1.2",
+    "@graftweb/host": "^0.1.2",
+    "@graftweb/host-tauri": "^0.1.2",
+    "@graftweb/pack": "^0.1.2",
+    "@graftweb/protocol": "^0.1.2",
+    "@graftweb/runtime": "^0.1.2"
   },
   "devDependencies": {
     "@playwright/test": "1.66.1",
