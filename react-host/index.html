@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Graft React host demo</title>
+  <!-- The runtime origin; build-site.mjs replaces it. ?runtime= overrides it. -->
+  <meta name="graft-runtime" content="{app}.localhost">
+  <style>
+    body { font: 14px system-ui, sans-serif; margin: 0; display: grid; grid-template-columns: 320px 1fr; height: 100vh; }
+    aside { padding: 1rem; border-right: 1px solid #ddd; overflow: auto; }
+    main { min-height: 0; }
+    button, input { margin: 2px 0; }
+    #log { font: 12px ui-monospace, monospace; padding-left: 1.2rem; }
+  </style>
+</head>
+<body>
+  <div id="root" style="display: contents"></div>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+</html>
