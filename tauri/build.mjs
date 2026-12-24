@@ -10,11 +10,18 @@ import { fileURLToPath } from "node:url";
 
 const here = (p) => fileURLToPath(new URL(p, import.meta.url));
 const src = process.env.GRAFT_SRC ? resolve(process.env.GRAFT_SRC) : undefined;
-const alias = src ? { "@graftweb/host": join(src, "packages/host"), "@graftweb/host-tauri": join(src, "packages/host-tauri") } : {};
+// Every @graftweb/* import resolves from the checkout's root, through its workspace packages and their exports.
+const fromSrc = {
+  name: "graft-src",
+  setup(b) {
+    b.onResolve({ filter: /^@graftweb\// }, (a) =>
+      a.pluginData === "graft-src" ? undefined : b.resolve(a.path, { kind: a.kind, resolveDir: src, pluginData: "graft-src" }));
+  },
+};
 const siteDir = () => (src ? join(src, "packages/runtime/dist/site") : releasedSite());
 await rm(here("./dist"), { recursive: true, force: true });
 await mkdir(here("./dist"), { recursive: true });
-await build({ entryPoints: [here("./src/main.ts")], bundle: true, format: "esm", target: "es2022", outfile: here("./dist/main.js"), alias });
+await build({ entryPoints: [here("./src/main.ts")], bundle: true, format: "esm", target: "es2022", outfile: here("./dist/main.js"), plugins: src ? [fromSrc] : [] });
 await writeFile(here("./dist/index.html"), await readFile(here("./src/index.html")));
 await cp(join(siteDir(), "__graft/sdk"), here("./dist/__graft/sdk"), { recursive: true });
 console.log("tauri/dist built" + (src ? " from " + src : ""));
