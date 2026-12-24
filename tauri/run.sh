@@ -21,7 +21,8 @@ npm install --no-audit --no-fund
 manifest=tauri/src-tauri/Cargo.toml
 patch=""
 if [ -n "${GRAFT_SRC:-}" ]; then
-  GRAFT_SRC=$(cd "$GRAFT_SRC" && pwd)
+  # Windows (Git Bash): a native path (D:/a/...), which cargo and Node understand, not /d/a/...
+  GRAFT_SRC=$(cd "$GRAFT_SRC" && { pwd -W 2>/dev/null || pwd; })
   export GRAFT_SRC
   say "graft from $GRAFT_SRC ($(git -C "$GRAFT_SRC" rev-parse --short HEAD 2>/dev/null || echo '?'))"
   (cd "$GRAFT_SRC" && npm install --no-audit --no-fund && npm run build)
