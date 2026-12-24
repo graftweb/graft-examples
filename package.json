@@ -5,26 +5,28 @@
   "description": "Examples of Graft (https://github.com/graftweb/graft): demo hosts, apps, a browser check and a Tauri host",
   "license": "Apache-2.0",
   "workspaces": [
-    "apps/vite-orders"
+    "apps/vite-orders",
+    "apps/react-tasks",
+    "react-host"
   ],
   "scripts": {
-    "build": "npm run build -w apps/vite-orders",
+    "build": "npm run build -w apps/vite-orders -w apps/react-tasks -w react-host",
     "serve": "node server.mjs",
     "test": "playwright test",
     "build:site": "node build-site.mjs",
     "build:tauri": "node tauri/build.mjs"
   },
   "dependencies": {
-    "@graftweb/app": "^0.1.1",
-    "@graftweb/devtools": "^0.1.1",
-    "@graftweb/host": "^0.1.1",
-    "@graftweb/host-tauri": "^0.1.1",
-    "@graftweb/pack": "^0.1.1",
-    "@graftweb/protocol": "^0.1.1",
-    "@graftweb/runtime": "^0.1.1"
+    "@graftweb/app": "^0.1.2",
+    "@graftweb/devtools": "^0.1.2",
+    "@graftweb/host": "^0.1.2",
+    "@graftweb/host-tauri": "^0.1.2",
+    "@graftweb/pack": "^0.1.2",
+    "@graftweb/protocol": "^0.1.2",
+    "@graftweb/runtime": "^0.1.2"
   },
   "devDependencies": {
-    "@playwright/test": "1.49.1",
+    "@playwright/test": "1.66.1",
     "esbuild": "^0.24.0"
   }
 }

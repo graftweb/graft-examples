@@ -90,7 +90,7 @@ $("capabilities").textContent = host.describeForAI({ forApp: APP_ID });
 
 // The "assistant": a template standing in for a model's answer.
 const manifest = {
-  $schema: "https://graft.dev/schema/graft.v1.json",
+  $schema: "https://cdn.jsdelivr.net/npm/@graftweb/protocol@0/schema/graft.v1.json",
   graft: 1,
   id: APP_ID,
   name: "Overdue invoices",

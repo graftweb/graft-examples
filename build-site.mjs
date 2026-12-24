@@ -4,7 +4,7 @@
 //
 //   node build-site.mjs [--out _site] [--runtime https://{app}.graftrun.top]
 //
-// Run `npm install` and `npm run build` (apps/vite-orders) first.
+// Run `npm install` and `npm run build` (the Vite apps and the React host) first.
 import { cp, mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -28,8 +28,11 @@ const copy = async (rel) => {
 await rm(out, { recursive: true, force: true });
 await mkdir(out, { recursive: true });
 for (const p of ["protocol", "host", "app", "pack", "devtools"]) await copy("node_modules/@graftweb/" + p + "/dist");
-for (const e of ["host", "erp", "check", "apps/vanilla-notes"]) await copy(e);
+for (const e of ["host", "element", "erp", "check", "apps/vanilla-notes"]) await copy(e);
 await copy("apps/vite-orders/dist");
+await copy("apps/react-tasks/dist");
+// The React host is built: its dist/ is the page (server.mjs serves it the same way).
+await cp(join(repo, "react-host/dist"), join(out, "react-host"), { recursive: true });
 
 // The pages' runtime origin: the public one instead of the local test server's.
 async function rewrite(rel, from, to) {
@@ -38,9 +41,10 @@ async function rewrite(rel, from, to) {
   if (!s.includes(from)) throw new Error(rel + ": the runtime origin to replace was not found");
   await writeFile(p, s.replace(from, to));
 }
-for (const rel of ["host/main.js", "erp/main.js", "check/check.js"]) {
+for (const rel of ["host/main.js", "element/main.js", "erp/main.js", "check/check.js"]) {
   await rewrite(rel, 'location.protocol + "//{app}." + location.host', JSON.stringify(runtime));
 }
+await rewrite("react-host/index.html", '<meta name="graft-runtime" content="{app}.localhost">', `<meta name="graft-runtime" content="${runtime}">`);
 
 await writeFile(join(out, ".nojekyll"), "");
 await writeFile(
@@ -55,6 +59,8 @@ await writeFile(
 talking to the host through methods and events, keeping its data in the host's storage.</p>
 <ul>
   <li><a href="host/">Host demo</a>: two apps, host methods, events, hibernation, diagnostics.</li>
+  <li><a href="react-host/">React host demo</a>: a React host and a React app, with the React bindings.</li>
+  <li><a href="element/">&lt;graft-app&gt; demo</a>: an app instance as a custom element, without a framework.</li>
   <li><a href="erp/">ERP demo</a>: an app generated, packed, previewed as a draft and published in the browser.</li>
   <li><a href="check/">Browser check</a>: runs Graft's probes in your browser; copy the JSON and send it back.</li>
 </ul>
