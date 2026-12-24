@@ -17,15 +17,16 @@ const orders = new Map([
 const host = await createHost({
   name: "Graft host demo",
   locale: navigator.language,
-  // ?runtime=<origin template> embeds another runtime origin, such as the public one (https://{app}.graftrun.top).
-  runtime: { origin: new URLSearchParams(location.search).get("runtime") ?? "http://{app}.localhost:8788" },
+  // ?runtime=<origin template> embeds another runtime origin, such as the public one (https://{app}.graftrun.top);
+  // {app}.<this host> by default (server.mjs).
+  runtime: { origin: new URLSearchParams(location.search).get("runtime") ?? location.protocol + "//{app}." + location.host },
   debug: true,
 });
 $("status").textContent = "ready";
-// For the end-to-end tests, which drive this page (packages/e2e/tests/examples.spec.ts).
+// For the end-to-end tests, which drive this page (e2e/examples.spec.ts).
 globalThis.graftDemo = { host };
 
-// Host methods: every installed app may call them (docs/design/04 §SDK.4.3).
+// Host methods: every installed app may call them (Graft docs/design/04 §SDK.4.3).
 host.expose("demo.listOrders", (query = {}) => [...orders.values()].filter((o) => !query.overdue || o.overdue));
 host.expose("demo.getOrder", (id, ctx) => {
   log("demo.getOrder from", ctx.caller.kind === "app" ? ctx.caller.appId : "host", id);
@@ -74,7 +75,7 @@ $("emit").onclick = () => {
   host.emit("demo.orderChanged", { id: "2" });
 };
 
-// A cancelable awaitable event: any subscriber may veto (docs/design/02 §6.3).
+// A cancelable awaitable event: any subscriber may veto (Graft docs/design/02 §6.3).
 $("delete").onclick = async () => {
   const r = await host.emit("demo.beforeDelete", { id: "2" }, { await: true, cancelable: true });
   log(r.cancelled ? "delete vetoed: " + r.reason : "delete allowed", r.payload);

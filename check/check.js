@@ -1,11 +1,11 @@
-// The browser check (examples/README.md): runtime, communication and storage probes in this browser,
+// The browser check (README.md): runtime, communication and storage probes in this browser,
 // as a table and as JSON to send back. Each probe records ok (true/false, null when it does not apply),
 // a value and how long it took.
 import { createHost } from "@graftweb/host";
 
 const $ = (id) => document.getElementById(id);
 const q = new URLSearchParams(location.search);
-// The public runtime origin on the demo site; {app}.<this host> locally (packages/e2e/server.mjs).
+// The public runtime origin on the demo site; {app}.<this host> locally (server.mjs).
 const runtime = q.get("runtime") ?? location.protocol + "//{app}." + location.host;
 $("runtime").textContent = runtime;
 

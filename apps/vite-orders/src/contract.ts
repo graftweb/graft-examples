@@ -7,7 +7,7 @@ export interface Order {
   overdue: boolean;
 }
 
-/** What the demo host provides (docs/design/04 §SDK.5). */
+/** What the demo host provides (Graft docs/design/04 §SDK.5). */
 export const Demo = defineContract("demo", {
   methods: {
     listOrders: method<(query?: { overdue?: boolean }) => Order[]>(),

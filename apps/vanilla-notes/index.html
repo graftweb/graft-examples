@@ -24,7 +24,7 @@
   }
   app.on("demo.orderChanged", showOverdue, { from: "host" });
 
-  // Notes live in the host's storage, in this app's private domain (docs/design/03 §3.5).
+  // Notes live in the host's storage, in this app's private domain (Graft docs/design/03 §3.5).
   const file = (await app.storage.app()).file("notes.txt");
   if (await file.exists()) $("text").value = await file.readText();
   $("save").onclick = () => file.writeText($("text").value);

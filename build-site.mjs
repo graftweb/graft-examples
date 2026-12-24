@@ -1,15 +1,15 @@
 #!/usr/bin/env node
 // Builds the demo site (.github/workflows/pages.yml): the example hosts, the browser check page and the
-// packages' dist/ they import, laid out as in the repository so that their import maps still resolve.
+// packages' dist/ they import from node_modules, laid out as in the repository so that their import maps still resolve.
 //
-//   node examples/build-site.mjs [--out _site] [--runtime https://{app}.graftrun.top]
+//   node build-site.mjs [--out _site] [--runtime https://{app}.graftrun.top]
 //
-// Run `npm run build` and build examples/apps/vite-orders first.
+// Run `npm install` and `npm run build` (apps/vite-orders) first.
 import { cp, mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const repo = join(dirname(fileURLToPath(import.meta.url)), "..");
+const repo = dirname(fileURLToPath(import.meta.url));
 const arg = (name, fallback) => {
   const i = process.argv.indexOf(name);
   return i > 0 ? process.argv[i + 1] : fallback;
@@ -27,9 +27,9 @@ const copy = async (rel) => {
 
 await rm(out, { recursive: true, force: true });
 await mkdir(out, { recursive: true });
-for (const p of ["protocol", "host", "app", "pack"]) await copy("packages/" + p + "/dist");
-for (const e of ["host", "erp", "check", "apps/vanilla-notes"]) await copy("examples/" + e);
-await copy("examples/apps/vite-orders/dist");
+for (const p of ["protocol", "host", "app", "pack", "devtools"]) await copy("node_modules/@graftweb/" + p + "/dist");
+for (const e of ["host", "erp", "check", "apps/vanilla-notes"]) await copy(e);
+await copy("apps/vite-orders/dist");
 
 // The pages' runtime origin: the public one instead of the local test server's.
 async function rewrite(rel, from, to) {
@@ -38,9 +38,9 @@ async function rewrite(rel, from, to) {
   if (!s.includes(from)) throw new Error(rel + ": the runtime origin to replace was not found");
   await writeFile(p, s.replace(from, to));
 }
-await rewrite("examples/host/main.js", '"http://{app}.localhost:8788"', JSON.stringify(runtime));
-await rewrite("examples/erp/main.js", 'location.protocol + "//{app}." + location.host', JSON.stringify(runtime));
-await rewrite("examples/check/check.js", 'location.protocol + "//{app}." + location.host', JSON.stringify(runtime));
+for (const rel of ["host/main.js", "erp/main.js", "check/check.js"]) {
+  await rewrite(rel, 'location.protocol + "//{app}." + location.host', JSON.stringify(runtime));
+}
 
 await writeFile(join(out, ".nojekyll"), "");
 await writeFile(
@@ -54,11 +54,12 @@ await writeFile(
 <p>Sandboxed apps in a host page: each app is a package of files loaded into an iframe on a runtime origin of its own,
 talking to the host through methods and events, keeping its data in the host's storage.</p>
 <ul>
-  <li><a href="examples/host/">Host demo</a>: two apps, host methods, events, hibernation, diagnostics.</li>
-  <li><a href="examples/erp/">ERP demo</a>: an app generated, packed, previewed as a draft and published in the browser.</li>
-  <li><a href="examples/check/">Browser check</a>: runs Graft's probes in your browser; copy the JSON and send it back.</li>
+  <li><a href="host/">Host demo</a>: two apps, host methods, events, hibernation, diagnostics.</li>
+  <li><a href="erp/">ERP demo</a>: an app generated, packed, previewed as a draft and published in the browser.</li>
+  <li><a href="check/">Browser check</a>: runs Graft's probes in your browser; copy the JSON and send it back.</li>
 </ul>
-<p>Runtime origin: <code>${runtime}</code>. Source: <a href="https://github.com/webpodjs/graft">github.com/webpodjs/graft</a>.</p>
+<p>Runtime origin: <code>${runtime}</code>. Source: <a href="https://github.com/graftweb/graft-examples">github.com/graftweb/graft-examples</a>.
+Graft: <a href="https://github.com/graftweb/graft">github.com/graftweb/graft</a>.</p>
 </body>
 </html>
 `,

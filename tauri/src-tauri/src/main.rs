@@ -1,5 +1,5 @@
-//! A Graft host in Tauri (docs/design/01 §10.2): the graft plugin serves the apps on graft://<key>/ and keeps their
-//! storage on disk; the page (src/main.ts) installs two apps, checks them and reports here.
+//! A Graft host in Tauri (Graft docs/design/01 §10.2): the graft plugin serves the apps on graft://<key>/ and keeps
+//! their storage on disk; the page (src/main.ts) installs two apps, checks them and reports here.
 
 #[tauri::command]
 fn report(app: tauri::AppHandle, json: String) {
