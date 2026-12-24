@@ -22,6 +22,15 @@ const log = (page: Page) => page.locator("#log");
 const notes = (page: Page): FrameLocator => page.frameLocator("#notes iframe");
 const orders = (page: Page): FrameLocator => page.frameLocator("#orders iframe");
 
+// Playwright 1.49's Firefox drops the first fill() into an iframe the page added after a click on one of its own
+// buttons (the text goes to the page's focused element): click the field first, and check that the text landed.
+async function type(frame: FrameLocator, selector: string, text: string) {
+  const field = frame.locator(selector);
+  await field.click();
+  await field.fill(text);
+  await expect(field).toHaveValue(text);
+}
+
 test.afterEach(async ({ page }, info) => {
   if (info.status !== info.expectedStatus) console.log("host log:\n" + (await page.locator("#log").innerText().catch(() => "")));
 });
@@ -60,10 +69,9 @@ test("a cancelable event: one app vetoes, then allows", async ({ page }) => {
   await expect(log(page)).toContainText("delete allowed");
 });
 
-test("storage survives a reload of the app; snapshots survive hibernation", async ({ page, browserName }) => {
-  test.fixme(browserName === "firefox", "Firefox: a file the app writes reads back empty on the host (storage data plane)");
+test("storage survives a reload of the app; snapshots survive hibernation", async ({ page }) => {
   await installAndMount(page);
-  await notes(page).locator("#text").fill("remember this");
+  await type(notes(page), "#text", "remember this");
   await notes(page).locator("#save").click();
   await page.waitForTimeout(300);
   // Reload the notes app from its host: the file comes back from the host's storage.
@@ -73,7 +81,7 @@ test("storage survives a reload of the app; snapshots survive hibernation", asyn
   }, NOTES);
   await expect(notes(page).locator("#text")).toHaveValue("remember this", { timeout: 15_000 });
   // Unsaved text is handed over as a snapshot across hibernate/resume.
-  await notes(page).locator("#text").fill("unsaved draft");
+  await type(notes(page), "#text", "unsaved draft");
   await page.click("#hibernate");
   await expect(page.locator("#notes iframe")).toHaveCount(0);
   await page.click("#resume");
