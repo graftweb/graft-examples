@@ -6,8 +6,8 @@
     "build": "tsc --noEmit && vite build"
   },
   "dependencies": {
-    "@graftweb/host": "^0.1.1",
-    "@graftweb/react": "^0.1.1",
+    "@graftweb/host": "^0.1.2",
+    "@graftweb/react": "^0.1.2",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
