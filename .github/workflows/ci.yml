@@ -29,8 +29,7 @@ jobs:
       - run: npm test
 
   # The Tauri host (tauri/) on Linux, macOS and Windows: tauri/run.sh builds it and runs it twice; the page reports its
-  # checks. graft_ref runs it against a branch or commit of graftweb/graft instead of the released packages. Windows
-  # needs a release with the http(s)://graft.<key>.localhost origins, so until then it uses graft's main.
+  # checks. graft_ref runs it against a branch or commit of graftweb/graft instead of the released packages.
   tauri:
     strategy:
       fail-fast: false
@@ -39,7 +38,6 @@ jobs:
           - os: ubuntu-24.04
           - os: macos-15
           - os: windows-2025
-            graft_ref: main
     runs-on: ${{ matrix.os }}
     defaults:
       run:

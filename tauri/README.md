@@ -33,9 +33,10 @@ By hand:
     cd tauri/src-tauri
     cargo run                             # or: xvfb-run -a cargo run
 
-The page uses @graftweb/host and @graftweb/host-tauri from npm. The Rust plugin, tauri-plugin-graft, is a git
-dependency on the Graft repository (packages/host-tauri/tauri-plugin), pinned to the commit of the npm release; its
-tests, which run the routing vectors the service worker shares, live there.
+The page uses @graftweb/host and @graftweb/host-tauri from npm. The Rust plugin is
+[tauri-plugin-graft](https://crates.io/crates/tauri-plugin-graft) from crates.io, released with the npm packages; its
+source and tests, which run the routing vectors the service worker shares, are in the Graft repository
+(packages/host-tauri/tauri-plugin).
 
 ## Android
 

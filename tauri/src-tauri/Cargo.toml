@@ -15,4 +15,4 @@ tauri-build = { version = "2", features = [] }
 
 [dependencies]
 tauri = { version = "2", features = [] }
-tauri-plugin-graft = { git = "https://github.com/graftweb/graft", rev = "d3b71c9c390d1d1e6d1904c51792ec92ca294e7e" }
+tauri-plugin-graft = "0.2"
