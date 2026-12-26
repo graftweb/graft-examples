@@ -83,4 +83,5 @@ async function main() {
 }
 
 main().catch((e) => report({ ok: false, error: String(e?.stack ?? e) }));
-setTimeout(() => report({ ok: false, timeout: true }), 20_000);
+// A webview's first start on a CI runner can take tens of seconds (WebKitGTK under xvfb).
+setTimeout(() => report({ ok: false, timeout: true }), 60_000);
