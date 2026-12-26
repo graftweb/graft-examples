@@ -5,7 +5,11 @@
 #[tauri::command]
 fn report(app: tauri::AppHandle, json: String) {
     println!("GRAFT_TAURI_REPORT {json}");
+    // iOS apps do not quit on their own (tao panics when asked to): tauri/mobile.sh terminates it.
+    #[cfg(not(target_os = "ios"))]
     app.exit(0);
+    #[cfg(target_os = "ios")]
+    let _ = app;
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]

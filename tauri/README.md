@@ -59,9 +59,8 @@ http://graft.<key>.localhost on Android, as on Windows, and on graft://<key> on 
   tauri-plugin-graft accepts from the release after 0.2.0; with 0.2.0 every app crashes with "expected raw bytes". CI
   runs Android against Graft's main until that release.
 - iOS: the script builds the Rust library with cargo and the app with xcodebuild, unsigned: `tauri ios build` builds
-  for the simulator only when a simulator runtime of the SDK's own version is installed, and signs. Closing the window
-  at the end is not something iOS apps do: tao panics on the way out ("AppState previously failed a state
-  transition") after the report; that is the exit, not a failure.
+  for the simulator only when a simulator runtime of the SDK's own version is installed, and signs. iOS apps do not
+  quit on their own, so after its report the app keeps running there until the script terminates it.
 
 `appIndexedDB` in the report counts the runs the caller app's own IndexedDB has seen on its graft origin: it goes up on
 Android, and stays at 1 with WKWebView (macOS, iOS): WebKit keeps a cross-site frame's localStorage and IndexedDB

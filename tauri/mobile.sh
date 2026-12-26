@@ -105,7 +105,11 @@ run_once() {
         fi
         [ -n "$r" ] && break
       done
-      [ -n "$r" ] || { echo "no report; the app's output:" >&2; tail -40 "$out" >&2 2>/dev/null || true; }
+      if [ -z "$r" ]; then
+        echo "no report; the app's output, then its log:" >&2
+        tail -40 "$out" >&2 2>/dev/null || true
+        xcrun simctl spawn booted log show --start "$since" --style compact --predicate 'process CONTAINS "graft-tauri"' 2>/dev/null | tail -40 >&2 || true
+      fi
       xcrun simctl terminate booted "$id" 2>/dev/null || true
       ;;
   esac
