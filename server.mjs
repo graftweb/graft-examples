@@ -63,8 +63,11 @@ async function host(res, p) {
     return;
   }
   // The React host is built: /react-host/ is its dist/.
-  const rel = decodeURIComponent(p).replace(/\/$/, "/index.html").slice(1).replace(/^react-host\//, "react-host/dist/");
-  if (!served.test(p) || rel.split("/").includes("..")) { res.writeHead(404).end(); return; }
+  let rel;
+  try { rel = decodeURIComponent(p); } catch { res.writeHead(400).end(); return; }
+  rel = rel.replace(/\/$/, "/index.html").slice(1).replace(/^react-host\//, "react-host/dist/");
+  // Backslashes too: on Windows, join() treats them as separators.
+  if (!served.test(p) || rel.split(/[\\/]/).includes("..")) { res.writeHead(404).end(); return; }
   let body;
   try { body = await readFile(join(repo, rel)); } catch { res.writeHead(404).end(); return; }
   res.writeHead(200, { "content-type": types[extname(rel)] ?? "application/octet-stream", "cache-control": "no-store" });
@@ -72,10 +75,16 @@ async function host(res, p) {
 }
 
 const server = createServer((req, res) => {
-  const url = new URL(req.url, "http://" + req.headers.host);
+  let url;
+  try { url = new URL(req.url, "http://" + req.headers.host); } catch { res.writeHead(400).end(); return; }
   const h = url.hostname;
   const go = h === "localhost" ? host : h.endsWith(".localhost") ? runtime : null;
   if (!go) { res.writeHead(421).end(); return; }
-  go(res, url.pathname).catch((e) => { res.writeHead(500).end(String(e?.stack ?? e)); });
+  go(res, url.pathname).catch((e) => {
+    console.error(e);
+    if (!res.headersSent) res.writeHead(500);
+    res.end("internal error");
+  });
 });
-server.listen(port, () => console.log("Graft examples on " + hostOrigin + "/host/, /react-host/, /element/, /erp/, /check/"));
+// The loopback address only: this is a development server, not for the network.
+server.listen(port, "127.0.0.1", () => console.log("Graft examples on " + hostOrigin + "/host/, /react-host/, /element/, /erp/, /check/"));
