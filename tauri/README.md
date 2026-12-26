@@ -23,7 +23,7 @@ Bash). It needs Node.js 22 and Rust; on macOS the Xcode command line tools; on L
     GRAFT_TAURI_REPORT {"platform":"…","runs":1,…,"ok":true}
 
 `GRAFT_SRC=../graft tauri/run.sh` uses a checkout of graftweb/graft instead: it builds it, bundles its packages, and
-patches the Rust dependency to its plugin. CI runs the script on Linux, macOS and Windows (`graft_ref` of a manual run
+points the Rust dependency at its plugin. CI runs the script on Linux, macOS and Windows (`graft_ref` of a manual run
 picks the graft branch).
 
 By hand:
@@ -38,39 +38,29 @@ The page uses @graftweb/host and @graftweb/host-tauri from npm. The Rust plugin 
 source and tests, which run the routing vectors the service worker shares, are in the Graft repository
 (packages/host-tauri/tauri-plugin).
 
-## Android
+## Android and iOS
 
-Not run in CI: it needs the Android SDK and NDK and an emulator or a device. The example is a library with a mobile entry point (src-tauri/src/lib.rs), as Tauri's mobile targets want. With them, from tauri/src-tauri:
+`tauri/mobile.sh android` and `tauri/mobile.sh ios` build the example for the Android emulator or the iOS Simulator,
+run it twice on the one that is running and check both reports as run.sh does; `build` or `run` after the platform
+does one half. CI runs both (.github/workflows/tauri-mobile.yml): Android in the emulator on Linux, iOS in the
+Simulator on macOS.
 
-    cargo install tauri-cli --version "^2"
-    cargo tauri android init
-    cargo tauri android build --debug --apk --target aarch64    # or: cargo tauri android dev
-    adb install -r gen/android/app/build/outputs/apk/universal/debug/app-universal-debug.apk
-    adb shell am start -n dev.graft.example.tauri/.MainActivity
+    tauri/mobile.sh android                       # an emulator or device in adb devices; ANDROID_HOME, NDK_HOME, Java 17+
+    tauri/mobile.sh ios                           # a booted simulator; Xcode and xcodegen, on an Apple Silicon Mac
+    GRAFT_SRC=../graft tauri/mobile.sh android    # a checkout of graftweb/graft: its packages and its Rust plugin
 
-The report goes to the Rust side's standard output, which Android logs under the tag RustStdoutStderr
-(`adb logcat | grep GRAFT_TAURI_REPORT`); the apps are on http://graft.<key>.localhost as on Windows. Start it twice:
-`runs` must go up. Android sends a command's bytes as a JSON array (its WebView has no request bodies for Tauri's IPC),
-which tauri-plugin-graft accepts from the release after 0.2.0; with 0.2.0 every app crashes with "expected raw bytes".
-Until then, point the dependency in src-tauri/Cargo.toml at a checkout of the Graft repository
-(`tauri-plugin-graft = { path = "../../../graft/packages/host-tauri/tauri-plugin" }`).
+The Tauri CLI is the npm package (`npm run tauri -- …` from this repository); the projects it generates under
+src-tauri/gen call it back that way. The report is the Rust side's standard output: on Android logcat's
+RustStdoutStderr tag (`adb logcat | grep GRAFT_TAURI_REPORT`), on iOS the simulator's log
+(`xcrun simctl spawn booted log show --last 2m --predicate 'process CONTAINS "graft-tauri"'`). Apps are on
+http://graft.<key>.localhost on Android, as on Windows, and on graft://<key> on iOS, as on macOS.
 
-`cargo tauri android init` writes the command that builds the Rust side into the Gradle project; with the npm package of
-the CLI instead (`npx @tauri-apps/cli`) that command is `npm run tauri`, which this repository has no script for.
-
-## iOS
-
-Not run in CI either: it needs Xcode and a simulator runtime of the same version as Xcode's iOS SDK (`tauri ios build`
-refuses to build for the simulator otherwise). From tauri/src-tauri:
-
-    cargo tauri ios init
-    cargo tauri ios build --debug --target aarch64-sim
-    xcrun simctl install booted <the .app it built>
-    xcrun simctl launch booted dev.graft.example.tauri
-
-The report is in the simulator's log: `xcrun simctl spawn booted log show --last 2m --predicate 'process CONTAINS "graft-tauri"' | grep GRAFT_TAURI_REPORT`.
-The apps are on graft://<key> as on macOS. Closing the window at the end is not something iOS apps do: tao panics on the
-way out ("AppState previously failed a state transition") after the report; that is the exit, not a failure.
+- Android sends a command's bytes as a JSON array (its WebView has no request bodies for Tauri's IPC), which
+  tauri-plugin-graft accepts from the release after 0.2.0; with 0.2.0 every app crashes with "expected raw bytes". CI
+  runs Android against Graft's main until that release.
+- iOS: the script builds the Rust library with cargo and the app with xcodebuild, unsigned: `tauri ios build` builds
+  for the simulator only when a simulator runtime of the SDK's own version is installed, and signs. iOS apps do not
+  quit on their own, so after its report the app keeps running there until the script terminates it.
 
 `appIndexedDB` in the report counts the runs the caller app's own IndexedDB has seen on its graft origin: it goes up on
 Android, and stays at 1 with WKWebView (macOS, iOS): WebKit keeps a cross-site frame's localStorage and IndexedDB

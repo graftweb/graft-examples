@@ -6,7 +6,11 @@ import { tauriBackend, tauriRuntime } from "@graftweb/host-tauri";
 
 const out = document.getElementById("out")!;
 const invoke = (globalThis as unknown as { __TAURI_INTERNALS__: { invoke(c: string, a?: unknown): Promise<unknown> } }).__TAURI_INTERNALS__.invoke;
+// One report: the timeout's, or the checks' (iOS keeps the app running after it).
+let reported = false;
 const report = (r: unknown) => {
+  if (reported) return;
+  reported = true;
   out.textContent = JSON.stringify(r, null, 2);
   return invoke("report", { json: JSON.stringify(r) });
 };

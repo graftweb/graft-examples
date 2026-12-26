@@ -14,7 +14,8 @@
     "serve": "node server.mjs",
     "test": "playwright test",
     "build:site": "node build-site.mjs",
-    "build:tauri": "node tauri/build.mjs"
+    "build:tauri": "node tauri/build.mjs",
+    "tauri": "tauri"
   },
   "dependencies": {
     "@graftweb/app": "^0.2.0",
@@ -27,6 +28,7 @@
   },
   "devDependencies": {
     "@playwright/test": "1.66.1",
+    "@tauri-apps/cli": "^2.13.1",
     "esbuild": "^0.24.0"
   }
 }
