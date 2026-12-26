@@ -2939,9 +2939,9 @@ dependencies = [
 
 [[package]]
 name = "tauri-plugin-graft"
-version = "0.2.0"
+version = "0.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4c5aa42d4070e902d4cc3c20edfe496f65bfe91113c2b3ed568816668db59ce8"
+checksum = "7b33f046b00b58a0eb031d34eb4c7a93d1d06006f89e6fb9ce79bd7033f552fe"
 dependencies = [
  "percent-encoding",
  "regex",
