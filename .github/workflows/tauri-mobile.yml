@@ -1,0 +1,128 @@
+# The Tauri host (tauri/) on Android, in the emulator, and on iOS, in the Simulator: tauri/mobile.sh builds it, runs it
+# twice and checks the page's reports, as tauri/run.sh does on the desktops (ci.yml). Pull requests run it when the
+# example, this workflow or the npm dependencies change; main and the schedule always do.
+name: Tauri mobile
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - "tauri/**"
+      - ".github/workflows/tauri-mobile.yml"
+      - "package.json"
+      - "package-lock.json"
+  schedule:
+    - cron: "23 4 * * *"
+  workflow_dispatch:
+    inputs:
+      graft_ref:
+        description: "Run against this branch or commit of graftweb/graft (default: the released packages; Android: main, see below)"
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tauri-mobile-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      # tauri-plugin-graft 0.2.0 refuses the bytes Android's IPC sends (every app crashes with "expected raw bytes");
+      # until a release with the fix, Android runs against graft's main. Drop the fallback with that release.
+      GRAFT_REF: ${{ inputs.graft_ref || 'main' }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - if: env.GRAFT_REF != ''
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: graftweb/graft
+          ref: ${{ env.GRAFT_REF }}
+          path: graft-src
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            tauri/src-tauri/target
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: tauri-android-${{ hashFiles('tauri/src-tauri/Cargo.lock', 'package-lock.json') }}
+          restore-keys: tauri-android-
+      - name: Build
+        run: |
+          if [ -n "$GRAFT_REF" ]; then export GRAFT_SRC=graft-src; fi
+          export NDK_HOME="$ANDROID_NDK_LATEST_HOME"
+          tauri/mobile.sh android build
+      # The emulator runs with hardware acceleration only when the runner may use KVM.
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Run in the emulator
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: tauri/mobile.sh android run | tee run.txt && grep -q GRAFT_TAURI_OK run.txt
+
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 60
+    env:
+      GRAFT_REF: ${{ inputs.graft_ref }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - if: env.GRAFT_REF != ''
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: graftweb/graft
+          ref: ${{ env.GRAFT_REF }}
+          path: graft-src
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            tauri/src-tauri/target
+          key: tauri-ios-${{ hashFiles('tauri/src-tauri/Cargo.lock', 'package-lock.json') }}
+          restore-keys: tauri-ios-
+      - run: command -v xcodegen || brew install xcodegen
+      - name: Build
+        run: |
+          if [ -n "$GRAFT_REF" ]; then export GRAFT_SRC=graft-src; fi
+          tauri/mobile.sh ios build
+      - name: Boot a simulator
+        run: |
+          udid=$(xcrun simctl list devices available -j | node -e '
+            const d = JSON.parse(require("fs").readFileSync(0, "utf8")).devices;
+            const ios = Object.keys(d).filter((k) => k.includes("iOS")).sort().reverse();
+            for (const k of ios) { const p = d[k].find((x) => x.name.startsWith("iPhone")); if (p) { console.log(p.udid); break; } }')
+          echo "simulator $udid"
+          xcrun simctl boot "$udid"
+          xcrun simctl bootstatus "$udid" -b
+      - name: Run in the simulator
+        run: tauri/mobile.sh ios run | tee run.txt && grep -q GRAFT_TAURI_OK run.txt

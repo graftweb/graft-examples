@@ -19,30 +19,25 @@ if [ "$(uname)" = Darwin ]; then xcode-select -p >/dev/null 2>&1 || { echo "miss
 say "npm install"
 npm install --no-audit --no-fund
 manifest=tauri/src-tauri/Cargo.toml
-patch=""
 if [ -n "${GRAFT_SRC:-}" ]; then
   # Windows (Git Bash): a native path (D:/a/...), which cargo and Node understand, not /d/a/...
   GRAFT_SRC=$(cd "$GRAFT_SRC" && { pwd -W 2>/dev/null || pwd; })
   export GRAFT_SRC
   say "graft from $GRAFT_SRC ($(git -C "$GRAFT_SRC" rev-parse --short HEAD 2>/dev/null || echo '?'))"
   (cd "$GRAFT_SRC" && npm install --no-audit --no-fund && npm run build)
-  patch="patch.crates-io.tauri-plugin-graft.path=\"$GRAFT_SRC/packages/host-tauri/tauri-plugin\""
+  # A path dependency on the checkout's plugin, for this build only: a [patch] would not apply (cargo only warns that
+  # it was not used), as the checkout's version is not a release's.
+  lock=tauri/src-tauri/Cargo.lock
+  cp "$manifest" "$manifest.orig"
+  cp "$lock" "$lock.orig"
+  trap 'mv "$manifest.orig" "$manifest"; mv "$lock.orig" "$lock"' EXIT
+  sed "s|^tauri-plugin-graft = .*|tauri-plugin-graft = { path = \"$GRAFT_SRC/packages/host-tauri/tauri-plugin\" }|" "$manifest.orig" > "$manifest"
 fi
 
 say "frontend"
 node tauri/build.mjs
 say "cargo build"
-if [ -n "$patch" ]; then
-  # The patch rewrites Cargo.lock; keep the committed one.
-  lock=tauri/src-tauri/Cargo.lock
-  cp "$lock" "$lock.orig"
-  trap 'mv "$lock.orig" "$lock"' EXIT
-  cargo build --manifest-path "$manifest" --config "$patch"
-  mv "$lock.orig" "$lock"
-  trap - EXIT
-else
-  cargo build --manifest-path "$manifest"
-fi
+cargo build --manifest-path "$manifest"
 
 bin=tauri/src-tauri/target/debug/graft-tauri-runtime-example
 [ -f "$bin.exe" ] && bin="$bin.exe"
