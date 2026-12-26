@@ -56,8 +56,7 @@ RustStdoutStderr tag (`adb logcat | grep GRAFT_TAURI_REPORT`), on iOS the simula
 http://graft.<key>.localhost on Android, as on Windows, and on graft://<key> on iOS, as on macOS.
 
 - Android sends a command's bytes as a JSON array (its WebView has no request bodies for Tauri's IPC), which
-  tauri-plugin-graft accepts from the release after 0.2.0; with 0.2.0 every app crashes with "expected raw bytes". CI
-  runs Android against Graft's main until that release.
+  tauri-plugin-graft accepts from 0.3.0 on; with 0.2.0 every app crashes with "expected raw bytes".
 - iOS: the script builds the Rust library with cargo and the app with xcodebuild, unsigned: `tauri ios build` builds
   for the simulator only when a simulator runtime of the SDK's own version is installed, and signs. iOS apps do not
   quit on their own, so after its report the app keeps running there until the script terminates it.

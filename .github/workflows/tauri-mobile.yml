@@ -16,7 +16,7 @@ on:
   workflow_dispatch:
     inputs:
       graft_ref:
-        description: "Run against this branch or commit of graftweb/graft (default: the released packages; Android: main, see below)"
+        description: "Run against this branch or commit of graftweb/graft (default: the released packages)"
         required: false
 
 permissions:
@@ -31,9 +31,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     env:
-      # tauri-plugin-graft 0.2.0 refuses the bytes Android's IPC sends (every app crashes with "expected raw bytes");
-      # until a release with the fix, Android runs against graft's main. Drop the fallback with that release.
-      GRAFT_REF: ${{ inputs.graft_ref || 'main' }}
+      GRAFT_REF: ${{ inputs.graft_ref }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
