@@ -44,7 +44,34 @@ Not run in CI: it needs the Android SDK and NDK and an emulator or a device. The
 
     cargo install tauri-cli --version "^2"
     cargo tauri android init
-    cargo tauri android dev               # or: cargo tauri android build, then install the APK
+    cargo tauri android build --debug --apk --target aarch64    # or: cargo tauri android dev
+    adb install -r gen/android/app/build/outputs/apk/universal/debug/app-universal-debug.apk
+    adb shell am start -n dev.graft.example.tauri/.MainActivity
 
-The report goes to the Rust side's standard output (`adb logcat | grep GRAFT_TAURI_REPORT`); the apps are on
-http://graft.<key>.localhost as on Windows.
+The report goes to the Rust side's standard output, which Android logs under the tag RustStdoutStderr
+(`adb logcat | grep GRAFT_TAURI_REPORT`); the apps are on http://graft.<key>.localhost as on Windows. Start it twice:
+`runs` must go up. Android sends a command's bytes as a JSON array (its WebView has no request bodies for Tauri's IPC),
+which tauri-plugin-graft accepts from the release after 0.2.0; with 0.2.0 every app crashes with "expected raw bytes".
+Until then, point the dependency in src-tauri/Cargo.toml at a checkout of the Graft repository
+(`tauri-plugin-graft = { path = "../../../graft/packages/host-tauri/tauri-plugin" }`).
+
+`cargo tauri android init` writes the command that builds the Rust side into the Gradle project; with the npm package of
+the CLI instead (`npx @tauri-apps/cli`) that command is `npm run tauri`, which this repository has no script for.
+
+## iOS
+
+Not run in CI either: it needs Xcode and a simulator runtime of the same version as Xcode's iOS SDK (`tauri ios build`
+refuses to build for the simulator otherwise). From tauri/src-tauri:
+
+    cargo tauri ios init
+    cargo tauri ios build --debug --target aarch64-sim
+    xcrun simctl install booted <the .app it built>
+    xcrun simctl launch booted dev.graft.example.tauri
+
+The report is in the simulator's log: `xcrun simctl spawn booted log show --last 2m --predicate 'process CONTAINS "graft-tauri"' | grep GRAFT_TAURI_REPORT`.
+The apps are on graft://<key> as on macOS. Closing the window at the end is not something iOS apps do: tao panics on the
+way out ("AppState previously failed a state transition") after the report; that is the exit, not a failure.
+
+`appIndexedDB` in the report counts the runs the caller app's own IndexedDB has seen on its graft origin: it goes up on
+Android, and stays at 1 with WKWebView (macOS, iOS), which does not keep a custom scheme's website data
+from one launch to the next. The host's storage is kept everywhere, which is where apps keep their data.
