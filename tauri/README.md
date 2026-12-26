@@ -73,5 +73,6 @@ The apps are on graft://<key> as on macOS. Closing the window at the end is not 
 way out ("AppState previously failed a state transition") after the report; that is the exit, not a failure.
 
 `appIndexedDB` in the report counts the runs the caller app's own IndexedDB has seen on its graft origin: it goes up on
-Android, and stays at 1 with WKWebView (macOS, iOS), which does not keep a custom scheme's website data
-from one launch to the next. The host's storage is kept everywhere, which is where apps keep their data.
+Android, and stays at 1 with WKWebView (macOS, iOS): WebKit keeps a cross-site frame's localStorage and IndexedDB
+for a session only, as Safari does on the web. The host's storage is kept everywhere, which is where apps keep their
+data.
