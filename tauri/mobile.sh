@@ -90,14 +90,22 @@ run_once() {
       adb shell am force-stop "$id"
       ;;
     ios)
+      # The app's standard output goes to a file (simctl --stdout); newer Simulators send it to the unified log
+      # instead, which is slower to search, so that is looked at every tenth time.
+      out=$(pwd)/$app/target/ios-sim/stdout.txt
+      rm -f "$out"
       since=$(date '+%Y-%m-%d %H:%M:%S')
-      xcrun simctl launch --terminate-running-process booted "$id" >/dev/null
-      for _ in $(seq 1 60); do
+      xcrun simctl launch --terminate-running-process --stdout="$out" --stderr="$out" booted "$id" >/dev/null
+      for i in $(seq 1 90); do
         sleep 2
-        r=$(xcrun simctl spawn booted log show --start "$since" --style compact --predicate 'process CONTAINS "graft-tauri"' 2>/dev/null |
-          grep -o 'GRAFT_TAURI_REPORT .*' | tail -1 | sed 's/^GRAFT_TAURI_REPORT //')
+        r=$(grep -o 'GRAFT_TAURI_REPORT .*' "$out" 2>/dev/null | tail -1 | sed 's/^GRAFT_TAURI_REPORT //')
+        if [ -z "$r" ] && [ $((i % 10)) -eq 0 ]; then
+          r=$(xcrun simctl spawn booted log show --start "$since" --style compact --predicate 'process CONTAINS "graft-tauri"' 2>/dev/null |
+            grep -o 'GRAFT_TAURI_REPORT .*' | tail -1 | sed 's/^GRAFT_TAURI_REPORT //')
+        fi
         [ -n "$r" ] && break
       done
+      [ -n "$r" ] || { echo "no report; the app's output:" >&2; tail -40 "$out" >&2 2>/dev/null || true; }
       xcrun simctl terminate booted "$id" 2>/dev/null || true
       ;;
   esac
