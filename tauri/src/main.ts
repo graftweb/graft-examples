@@ -39,6 +39,18 @@ async function main() {
   await host.apps.install({ files: app("dev.graft.example.caller", [
     "const app = await connect();",
     "app.expose('caller.ask', () => app.call('dev.graft.example.counter', 'counter.runs'));",
+    "// Whether the app's own IndexedDB on its graft origin outlives a restart (informational: apps keep data in the",
+    "// host's storage). It counts the runs it has seen; 1 on every run means the webview does not keep it.",
+    "app.expose('caller.ownIndexedDB', () => new Promise((res) => {",
+    "  const q = indexedDB.open('probe');",
+    "  q.onupgradeneeded = () => q.result.createObjectStore('s');",
+    "  q.onerror = () => res('error: ' + (q.error && q.error.name));",
+    "  q.onsuccess = () => {",
+    "    const tx = q.result.transaction('s', 'readwrite');",
+    "    const g = tx.objectStore('s').get('runs');",
+    "    g.onsuccess = () => { const n = (g.result || 0) + 1; tx.objectStore('s').put(n, 'runs'); tx.oncomplete = () => res(n); };",
+    "  };",
+    "}));",
     "document.getElementById('out').textContent = location.origin;",
     "app.ready();",
   ].join("\n")) });
@@ -50,6 +62,7 @@ async function main() {
   await Promise.all([counter.ready, caller.ready]);
   const runs = await counter.call("counter.runs");
   const viaHost = await caller.call("caller.ask");
+  const appIndexedDB = await caller.call("caller.ownIndexedDB").catch((e: Error) => String(e));
   const objects = ((await invoke("plugin:graft|obj_list")) as string[]).length;
   const frames = [...document.querySelectorAll("iframe")].map((f) => f.src);
   const origins = frames.map((s) => new URL(s).protocol + "//" + new URL(s).host);
@@ -62,7 +75,7 @@ async function main() {
     storageKept: typeof runs === "number" && runs >= 1,
     contentsOnDisk: objects >= 1,
   };
-  await report({ platform: navigator.userAgent, runs, viaHost, objects, origins, checks, ok: Object.values(checks).every(Boolean) });
+  await report({ platform: navigator.userAgent, runs, viaHost, objects, origins, appIndexedDB, checks, ok: Object.values(checks).every(Boolean) });
 }
 
 main().catch((e) => report({ ok: false, error: String(e?.stack ?? e) }));
