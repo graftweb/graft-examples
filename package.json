@@ -7,10 +7,11 @@
   "workspaces": [
     "apps/vite-orders",
     "apps/react-tasks",
-    "react-host"
+    "react-host",
+    "route-host"
   ],
   "scripts": {
-    "build": "npm run build -w apps/vite-orders -w apps/react-tasks -w react-host",
+    "build": "npm run build -w apps/vite-orders -w apps/react-tasks -w react-host -w route-host",
     "serve": "node server.mjs",
     "test": "playwright test",
     "build:site": "node build-site.mjs",

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Inbox</title>
+  <style>
+    body { font: 14px system-ui, sans-serif; margin: .8rem; }
+    li a[aria-current] { font-weight: bold; }
+    .where { color: #666; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <!-- A side panel app with the SDK: bound to a host query parameter, it reads app.history and handles back and
+       forward itself (app.onNavigate with { pop: true }). -->
+  <h1>Inbox</h1>
+  <ul id="list"></ul>
+  <article id="message"></article>
+  <p class="where">Route <code id="route"></code> · <span id="history"></span></p>
+  <script type="module" src="/inbox.js"></script>
+</body>
+</html>

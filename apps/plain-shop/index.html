@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Shop</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <!-- A single-page app with its own small router on the History API, and no Graft SDK: bound by a host, its
+       pushState calls become host entries (routing.bindable in graft.json). -->
+  <nav>
+    <a href="/">All</a>
+    <a href="/item/1">Lamp</a>
+    <a href="/item/2">Chair</a>
+    <a href="/cart">Cart</a>
+    <a href="/?lang=fr">?lang=fr</a>
+    <button id="back" type="button">history.back()</button>
+  </nav>
+  <form id="search"><input name="q" placeholder="Search"> <button>Search</button></form>
+  <main id="view"></main>
+  <p class="where">Route: <code id="route"></code> · history.length <code id="length"></code></p>
+  <script src="/shop.js"></script>
+</body>
+</html>
