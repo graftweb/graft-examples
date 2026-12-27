@@ -1,8 +1,9 @@
 # Graft host in Tauri
 
 A Tauri 2 application that is a Graft host (Graft docs/design/01 §10.2): createHost with the graft:// runtime and storage
-on disk from @graftweb/host-tauri, and the Rust plugin tauri-plugin-graft. Two apps are installed from files: one keeps
-a run counter in its storage domain and exposes a method; the other calls that method through the host. The page
+on disk from @graftweb/host-tauri, and the Rust plugin tauri-plugin-graft. Three apps are installed from files: one keeps
+a run counter in its storage domain and exposes a method; the other calls that method through the host; the third is
+bound to a path of the host page (route binding, Graft docs/design/07). The page
 checks the result, prints it on the Rust side and closes the window.
 
 | Check | |
@@ -12,6 +13,7 @@ checks the result, prints it on the Rust side and closes the window.
 | appToAppThroughHost | one app calls another through the host |
 | storageKept | the counter survives a restart (run it twice: runs goes up) |
 | contentsOnDisk | a 100 KB file the app writes is an object under <app data>/graft/objects |
+| routeBinding | an app without the SDK, bound to the host's path /bound ("routing": { "bindable": true }): its push becomes the host URL, a host navigation reaches it, and the host's back reaches it as a traversal; the graft protocol inserts /__graft/history.js, which the frontend ships next to the SDK |
 
 ## Run
 

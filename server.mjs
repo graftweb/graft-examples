@@ -49,6 +49,7 @@ async function runtime(res, p) {
   }
   if (p === "/__graft/sw.js") return file("__graft/sw.js", { "service-worker-allowed": "/", "cache-control": "no-cache" });
   if (p === "/__graft/early.js") return file("__graft/early.js", { "cache-control": "no-cache" });
+  if (p === "/__graft/history.js") return file("__graft/history.js", { "cache-control": "no-cache" });
   if (p === "/__graft/sdk/app.js") return file(p.slice(1), { "cache-control": "no-cache" });
   if (/^\/__graft\/sdk\/chunks\/[A-Za-z0-9_-]+\.js$/.test(p)) return file(p.slice(1), { "cache-control": "public, max-age=31536000, immutable" });
   if (/^\/__graft\/init-[0-9a-f]+\.js$/.test(p)) return file(p.slice(1), { "cache-control": "public, max-age=31536000, immutable" });
@@ -56,7 +57,7 @@ async function runtime(res, p) {
 }
 
 // The example pages and what they load: their own files, the built Vite apps, and the packages' dist/ in node_modules.
-const served = /^\/(?:(?:host|erp|check|element|react-host|apps\/vanilla-notes|apps\/vite-orders\/dist|apps\/react-tasks\/dist)\/|node_modules\/@graftweb\/[a-z-]+\/dist\/)/;
+const served = /^\/(?:(?:host|erp|check|element|react-host|route-host|apps\/(?:vanilla-notes|plain-shop|mpa-handbook|side-inbox)|apps\/vite-orders\/dist|apps\/react-tasks\/dist)\/|node_modules\/@graftweb\/[a-z-]+\/dist\/)/;
 async function host(res, p) {
   if (p === "/") {
     res.writeHead(302, { location: "/host/" }).end();
@@ -65,7 +66,9 @@ async function host(res, p) {
   // The React host is built: /react-host/ is its dist/.
   let rel;
   try { rel = decodeURIComponent(p); } catch { res.writeHead(400).end(); return; }
-  rel = rel.replace(/\/$/, "/index.html").slice(1).replace(/^react-host\//, "react-host/dist/");
+  rel = rel.replace(/\/$/, "/index.html").slice(1).replace(/^(react-host|route-host)\//, "$1/dist/");
+  // The route binding host owns every URL below it (its bound paths): what is not one of its files is its page.
+  if (rel.startsWith("route-host/dist/") && !rel.startsWith("route-host/dist/assets/")) rel = "route-host/dist/index.html";
   // Backslashes too: on Windows, join() treats them as separators.
   if (!served.test(p) || rel.split(/[\\/]/).includes("..")) { res.writeHead(404).end(); return; }
   let body;
