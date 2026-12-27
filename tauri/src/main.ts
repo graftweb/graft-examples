@@ -1,6 +1,7 @@
 // A Graft host in Tauri: createHost with the graft:// runtime and storage on disk (@graftweb/host-tauri). Two apps
 // from the app SDK the frontend ships at /__graft/sdk/: one keeps a run counter in its storage domain and exposes a
-// method, the other calls that method through the host. The page reports to the Rust side and the window closes.
+// method, the other calls that method through the host. A third app, without the SDK, is bound to the host's path
+// /bound: its routes are the host page's URL. The page reports to the Rust side and the window closes.
 import { createHost } from "@graftweb/host";
 import { tauriBackend, tauriRuntime } from "@graftweb/host-tauri";
 
@@ -59,6 +60,16 @@ async function main() {
     "app.ready();",
   ].join("\n")) });
 
+  // Route binding: a single-page app without the SDK, its own pushState and popstate only ("routing": { "bindable": true }).
+  // It goes to /next at once; after a traversal it marks its route with ?popped=1, so the host URL shows it saw it.
+  await host.apps.install({ files: {
+    "graft.json": JSON.stringify({ graft: 1, id: "dev.graft.example.bound", version: "1.0.0", routing: { bindable: true } }),
+    "index.html": '<!doctype html><meta charset="utf-8"><title>bound</title><p id="out">…</p><script>' +
+      'const show = () => { document.getElementById("out").textContent = location.pathname + location.search; };' +
+      'addEventListener("popstate", () => { if (!location.search) history.replaceState(null, "", location.pathname + "?popped=1"); show(); });' +
+      'history.pushState(null, "", "/next"); show();</script>',
+  } });
+
   const box = document.getElementById("apps")!;
   const el = () => box.appendChild(document.createElement("div"));
   const counter = host.mount("dev.graft.example.counter", el());
@@ -68,7 +79,8 @@ async function main() {
   const viaHost = await caller.call("caller.ask");
   const appIndexedDB = await caller.call("caller.ownIndexedDB").catch((e: Error) => String(e));
   const objects = ((await invoke("plugin:graft|obj_list")) as string[]).length;
-  const frames = [...document.querySelectorAll("iframe")].map((f) => f.src);
+  const binding = await bindingRun(host, el()).catch((e: Error) => ({ error: String(e?.message ?? e) }));
+  const frames = [...document.querySelectorAll("iframe")].slice(0, 2).map((f) => f.src);
   const origins = frames.map((s) => new URL(s).protocol + "//" + new URL(s).host);
   // graft://<key> on macOS, iOS and Linux; http(s)://graft.<key>.localhost on Windows and Android.
   const graftOrigin = (o: string) => /^graft:\/\/[a-z2-7]+$/.test(o) || /^https?:\/\/graft\.[a-z2-7]+\.localhost$/.test(o);
@@ -78,8 +90,32 @@ async function main() {
     appToAppThroughHost: viaHost === runs,
     storageKept: typeof runs === "number" && runs >= 1,
     contentsOnDisk: objects >= 1,
+    routeBinding: "urls" in binding && binding.ok,
   };
-  await report({ platform: navigator.userAgent, runs, viaHost, objects, origins, appIndexedDB, checks, ok: Object.values(checks).every(Boolean) });
+  await report({ platform: navigator.userAgent, runs, viaHost, objects, origins, appIndexedDB, binding, checks, ok: Object.values(checks).every(Boolean) });
+}
+
+/**
+ * The bound app's push becomes the host's URL (a replace: nothing the user did made it), a host navigation becomes an
+ * entry the app follows, and the host's back reaches the app as a traversal.
+ */
+async function bindingRun(host: Awaited<ReturnType<typeof createHost>>, container: HTMLElement) {
+  const here = () => location.pathname + location.search;
+  const until = async (what: string, ok: () => boolean) => {
+    for (let i = 0; i < 200 && !ok(); i++) await new Promise((r) => setTimeout(r, 50));
+    if (!ok()) throw new Error("timed out waiting for " + what + " (at " + here() + ")");
+    return here();
+  };
+  history.replaceState(null, "", "/bound");
+  const bound = host.mount("dev.graft.example.bound", container, { bind: { path: "/bound" } });
+  await bound.ready;
+  const urls = [await until("the app's push", () => location.pathname === "/bound/next")];
+  await bound.navigate("/other");
+  urls.push(await until("the host's navigation", () => location.pathname === "/bound/other"));
+  history.back();
+  urls.push(await until("the traversal back", () => here() === "/bound/next?popped=1"));
+  const shim = host.diagnostics().bindings.find((b) => b.key === "path:/bound")?.shim;
+  return { urls, route: bound.route, shim, ok: shim === "active" && bound.route === "/next?popped=1" };
 }
 
 main().catch((e) => report({ ok: false, error: String(e?.stack ?? e) }));
