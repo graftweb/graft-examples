@@ -16,7 +16,7 @@ export function Demo() {
   const [installed, setInstalled] = useState<string | null>(null);
   useEffect(() => {
     // The repository root: apps/ is next to this page.
-    const root = new URL("..", new URL(import.meta.env.BASE_URL, location.origin)).href;
+    const root = new URL("..", new URL(import.meta.env.BASE_URL, window.location.origin)).href;
     installApps(host, root).then(
       (ids) => setInstalled(ids.join(", ")),
       (e) => setInstalled("install failed: " + e.message),
