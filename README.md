@@ -50,6 +50,7 @@ runtime origin instead of the local server.
 
 `node build-site.mjs --out _site` lays out the example hosts, the check page and the packages' `dist/` they import as a
 static site, with the runtime origin set to `https://{app}.graftrun.top` (`--runtime` for another).
+The route binding demo owns every URL below `route-host/` (its bound paths), and GitHub Pages has no fallback for unknown paths other than a `404.html` at the root of the site: `build-site.mjs` builds `route-host/` again for the site's path (`--base`, by default `/graft-examples/`) and copies its page to `404.html`, so a reload or a link to a bound path opens the demo (with status 404, which browsers ignore for display).
 `.github/workflows/pages.yml` builds it and deploys it to GitHub Pages, https://graftweb.github.io/graft-examples/, on
 every push to `main`. The runtime origin must list the site's origin (`https://graftweb.github.io`) among the hosts in its
 `__graft/runtime.json` (and its `frame-ancestors`), or it refuses to load apps for it.
