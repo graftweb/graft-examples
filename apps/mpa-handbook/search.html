@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Search · Handbook</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <!-- A multi-page site (routes.mode "static"): every link loads a page. Bound by a host, every page is one host entry. -->
+  <nav>
+    <a href="/">Home</a>
+    <a href="/guide/install">Install</a>
+    <a href="/guide/usage">Usage</a>
+    <form action="/search" method="get"><input name="q" placeholder="Search"> <button>Search</button></form>
+  </nav>
+  <h1 id="title">Search</h1>
+  <p id="results"></p>
+  <p class="where">Page: <code id="route"></code></p>
+  <script src="/where.js"></script>
+</body>
+</html>

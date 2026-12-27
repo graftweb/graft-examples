@@ -1,0 +1,4 @@
+body { font: 14px system-ui, sans-serif; margin: 1rem; }
+nav a, nav button { margin-right: .6rem; }
+form { margin: .6rem 0; }
+.where { color: #666; font-size: 12px; }
